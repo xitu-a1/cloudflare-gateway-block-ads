@@ -5,8 +5,9 @@ API_TOKEN="$API_TOKEN"
 ACCOUNT_ID="$ACCOUNT_ID"
 PREFIX="Block ads"
 MAX_LIST_SIZE=1000
-MAX_LISTS=350
+MAX_LISTS=100
 MAX_RETRIES=10
+LIST_SOURCE="https://small.oisd.nl/"
 
 # Define error function
 function error() {
@@ -24,7 +25,7 @@ function silent_error() {
 
 # Download and parse AdGuard DNS filter for DOMAINS safely
 echo "Downloading AdGuard list for domains..."
-curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt" | \
+curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "$LIST_SOURCE" | \
     tr -d '\r' | \
     grep -vE '^[[:space:]]*[!#@]' | \
     sed 's/\$.*//g' | \
@@ -179,7 +180,7 @@ done
 
 # --- OPTIONAL: EXTRACT AND CREATE IP LISTS ---
 echo "Extracting IP addresses..."
-curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt" | \
+curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "$LIST_SOURCE" | \
     tr -d '\r' | \
     grep -vE '^[[:space:]]*[!#@]' | \
     sed 's/\$.*//g' | \
