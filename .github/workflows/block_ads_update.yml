@@ -24,15 +24,19 @@ jobs:
           chmod +x block_ads.sh
           ./block_ads.sh
 
-      - name: Send Telegram notification on failure
+      - name: Notify Discord on workflow failure
         if: failure()
-        uses: appleboy/telegram-action@master
-        with:
-          to: ${{ secrets.TELEGRAM_TO }}
-          token: ${{ secrets.TELEGRAM_TOKEN }}
-          message: |
-            🚨
-            Все поломалось!
-            О нет!
-            Cloudflare AdBlock не работает!
-            Скрипт не смог обновить списки!
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TIME=$(TZ=Europe/Kyiv date '+%Y-%m-%d %H:%M:%S %Z')
+          MSG="⚠️ Збій оновлення Cloudflare AdBlock
+          Репозиторій: ${REPO}
+          Гілка: ${BRANCH}
+          Час: ${TIME}
+          Лог: ${RUN_URL}"
+          jq -n --arg c "$MSG" '{content: $c}' | \
+            curl -sS --fail-with-body -H "Content-Type: application/json" -d @- "$WEBHOOK"
